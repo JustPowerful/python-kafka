@@ -1,34 +1,34 @@
-import requests
 import logging
 from quixstreams import Application
 import json
-import time
 
-def get_weather():
-    response = requests.get("https://api.open-meteo.com/v1/forecast", params=
-        {
-            "latitude": 51.5,
-            "longitude": -0.11,
-            "current": "temperature_2m"
-        })
+def get_user():
+    firstname = input("Firstname: ")
+    lastname = input("Lastname: ")
+    email = input("Email: ")
+    user = {
+        "firstname": firstname,
+        "lastname": lastname,
+        "email": email
+    }
+    return user
     
-    weather = response.json()
-    return weather
+
 
 def main():
     app = Application(broker_address="localhost:9092", loglevel="DEBUG")
 
     with app.get_producer() as producer:
         while True:
-            weather = get_weather()
-            logging.debug("Go weather: %s", weather)
+            user = get_user()
+            logging.debug("Registered user: %s", user)
             producer.produce(
-                topic="weather_data_demo",
+                topic="register_user",
                 key="London",
-                value=json.dumps(weather),
+                value=json.dumps(user),
             )
-            logging.info("Produced. Sleeping...")
-            time.sleep(10)
+            logging.info("Produced.")
+            
 
 if __name__ == "__main__":
     logging.basicConfig(level="DEBUG")
